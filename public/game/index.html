@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Pebble &amp; Iron — Curling</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <canvas
+      id="game-canvas"
+      aria-label="Pebble and Iron top-down curling game sheet"
+    ></canvas>
+
+    <!-- Club hanging scoreboard -->
+    <header class="scoreboard" aria-label="Match scoreboard">
+      <div class="sb-brand">
+        <span class="sb-title">Pebble &amp; Iron</span>
+        <span class="sb-sub" id="turn-text">Ready to throw</span>
+      </div>
+
+      <div class="sb-center">
+        <div class="sb-team-labels">
+          <div class="sb-team-row">
+            <span class="sb-swatch away" aria-hidden="true"></span>
+            <span class="sb-team-name">Amber</span>
+            <span class="sb-hammer hidden" id="away-hammer" title="Holds hammer" aria-label="Hammer">
+              <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true">
+                <path d="M2 5h8v3H8v6H6V8H2V5zm9-1h3v5h-3V4z" />
+              </svg>
+            </span>
+            <div class="sb-pips" id="away-pips"></div>
+          </div>
+          <div class="sb-team-row">
+            <span class="sb-swatch home" aria-hidden="true"></span>
+            <span class="sb-team-name">Crimson</span>
+            <span class="sb-hammer" id="home-hammer" title="Holds hammer" aria-label="Hammer">
+              <svg viewBox="0 0 16 16" width="12" height="12" fill="currentColor" aria-hidden="true">
+                <path d="M2 5h8v3H8v6H6V8H2V5zm9-1h3v5h-3V4z" />
+              </svg>
+            </span>
+            <div class="sb-pips" id="home-pips"></div>
+          </div>
+        </div>
+
+        <div class="sb-end-cells" id="end-cells" aria-label="Score by end"></div>
+
+        <div class="sb-totals">
+          <span class="away-total" id="away-score">0</span>
+          <span class="home-total" id="home-score">0</span>
+        </div>
+      </div>
+
+      <div class="sb-meta">
+        <span class="sb-end-readout" id="end-readout">End 1 / 4</span>
+        <button type="button" class="sb-util-btn" id="btn-camera">House View</button>
+        <button type="button" class="sb-util-btn" id="btn-mute">Sound On</button>
+        <button type="button" class="sb-util-btn" id="btn-restart">Restart</button>
+      </div>
+    </header>
+
+    <!-- Bottom shot delivery & sweeping controls -->
+    <footer class="control-bar" id="control-bar" aria-label="Shot controls">
+      <div class="ctl-group">
+        <div class="segmented" role="group" aria-label="Curl turn">
+          <button type="button" class="seg-btn" id="btn-curl-ccw" title="Counter-clockwise curl (Q)">CCW ↺</button>
+          <button type="button" class="seg-btn active" id="btn-curl-cw" title="Clockwise curl (E)">CW ↻</button>
+        </div>
+        <div class="weight-control">
+          <input
+            type="range"
+            id="weight-slider"
+            class="weight-slider"
+            min="8"
+            max="100"
+            value="45"
+            aria-label="Shot weight"
+          />
+          <span class="weight-readout" id="weight-label">Tee · 45%</span>
+        </div>
+      </div>
+
+      <div class="ctl-group">
+        <span class="ctl-hint">Move to aim · Click / Enter to throw · Hold Space to sweep</span>
+      </div>
+
+      <div class="ctl-group">
+        <div class="sweep-meter" aria-label="Sweeping energy">
+          <div class="sweep-meter-fill" id="sweep-bar-fill"></div>
+        </div>
+        <button type="button" class="btn-sweep" id="btn-sweep" disabled>Sweep</button>
+        <button type="button" class="btn-primary" id="btn-deliver">Throw Stone</button>
+      </div>
+    </footer>
+
+    <!-- Title Screen -->
+    <section class="overlay" id="title-overlay" aria-label="Start game">
+      <div class="panel">
+        <p class="panel-kicker">Sheet B · Club Curling</p>
+        <h1 class="panel-title">Pebble &amp; Iron</h1>
+        <p class="panel-desc">
+          Set the curl, judge your weight, and sweep the frost to out-draw your opponent across pebbled ice.
+        </p>
+
+        <div class="setup-grid">
+          <div class="setup-row">
+            <span>Match Mode</span>
+            <div class="segmented">
+              <button type="button" class="seg-btn active" data-mode="ai">vs Skip AI</button>
+              <button type="button" class="seg-btn" data-mode="local">2-Player</button>
+            </div>
+          </div>
+
+          <div class="setup-row" id="ai-level-group">
+            <span>Opponent</span>
+            <div class="segmented">
+              <button type="button" class="seg-btn" data-level="club">Club</button>
+              <button type="button" class="seg-btn active" data-level="competitive">Varsity</button>
+              <button type="button" class="seg-btn" data-level="skip">Skip</button>
+            </div>
+          </div>
+
+          <div class="setup-row">
+            <span>Ends</span>
+            <div class="segmented">
+              <button type="button" class="seg-btn active" data-ends="4">4 Ends</button>
+              <button type="button" class="seg-btn" data-ends="8">8 Ends</button>
+            </div>
+          </div>
+        </div>
+
+        <button type="button" class="btn-primary" id="btn-start" style="width: 100%; padding: 11px 20px;">
+          Start Match
+        </button>
+
+        <p class="controls-note">
+          Mouse aims on the sheet · Wheel / Arrows tune weight · Q / E flip curl · Hold Space or click to sweep
+        </p>
+      </div>
+    </section>
+
+    <!-- End Summary Banner (keeps measured house visible!) -->
+    <section class="overlay end-card-wrap hidden" id="end-overlay" aria-label="End summary">
+      <div class="panel compact">
+        <div>
+          <h2 class="panel-title" id="end-summary-title">Iron Crimson scores 2</h2>
+          <p class="panel-desc" id="end-summary-detail">Score updated · Amber takes hammer</p>
+        </div>
+        <button type="button" class="btn-primary" id="btn-next-end">Next End</button>
+      </div>
+    </section>
+
+    <!-- Match Over Banner (keeps final measured house visible!) -->
+    <section class="overlay end-card-wrap hidden" id="over-overlay" aria-label="Final result">
+      <div class="panel compact">
+        <div>
+          <h2 class="panel-title" id="over-title">Iron Crimson Wins</h2>
+          <p class="panel-desc" id="over-detail">Final score after 4 ends</p>
+        </div>
+        <button type="button" class="btn-primary" id="btn-play-again">Play Again</button>
+      </div>
+    </section>
+
+    <p id="status" class="sr-only" role="status" aria-live="polite"></p>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>

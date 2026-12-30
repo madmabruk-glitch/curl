@@ -1,0 +1,6 @@
+{
+  "name": "Pebble & Iron",
+  "description": "Original offline top-down curling game with pebbled ice physics, late-breaking curl, active sweeping trails, tactical AI skip, Free Guard Zone rules, and procedural Web Audio.",
+  "requestFramePermissions": [],
+  "majorCapabilities": []
+}
